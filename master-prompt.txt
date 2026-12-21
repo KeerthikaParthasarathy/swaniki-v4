@@ -1,0 +1,94 @@
+﻿Swaniki v4 - Master Prompt (Rebrandable)
+
+1) Project Overview
+- Brand: Swaniki (digital products, websites, and automation services)
+- Framework: Next.js 16 App Router + React 19 + TypeScript
+- Purpose: A clean, business-focused marketing site with a strong hero, motion-led showcase sections, and clear service/contact paths.
+- Tone: Practical, clear, confident, and friendly. No hype-heavy jargon.
+
+2) Site Architecture (7 pages)
+- / (Home) - `src/app/page.tsx` (server component; section components handle client motion)
+  - Hero: `src/components/HomeHero.tsx` (client, entrance-only). The `.swaniki-hero` section owns the viewport-height composition and contains one shared desktop/flow markup tree: animated `.art` canvas, `.veil`, branded hero header/navigation, `main.hero`, and its trust footer. The live canvas in `src/components/HeroConvergingBackdrop.tsx` paints converging gold (`#E5A83C`) upper-corner fibres and violet (`#4B43E9`) lower-corner fibres over midnight (`#040205`), with lower volumetric clouds, a blooming center flare, and a slow push-in. It caps DPR at 1.5, pauses offscreen/background tabs, responds live to reduced-motion changes, and draws a static frame when motion is reduced; no video or remote backdrop. Keep Swaniki copy and routes: headline, subheadline, four feature pillars, glass CTA to `/websites`, Contact link to `/about`, and the 2026 trust footer. Desktop uses locked 1536x1024 proportional coordinates; flow includes phone (44px targets), landscape, and tablet layouts with `100dvh` overrides. Entrance choreography uses fractional Sora weights and staged wipe/lift/draw animations; it retires through `#foot2` animationend with a 4000ms safety net. The hero itself clips overflow; global document scrolling remains enabled.
+  - Below hero (exact order):
+    1. HomeShowcaseSection (`src/components/HomeShowcaseSection.tsx`) - "Showcase" section with filter tabs (All, Products, Websites, Automation). Filters switch a grid of real poster cards using `next/image` assets from `public/media/` (products/websites), linking to `/products`, `/websites`, or `/automation`.
+    2. MarqueeSection (`src/components/MarqueeSection.tsx`) - "Showcase wall" dark section. Two horizontal rows of poster tiles move in opposite directions based on scroll position; an `IntersectionObserver` gates a passive scroll listener and rAF transforms to the near-viewport section. Tiles use real website screenshots from `/media/websites/` (full-bleed `next/image`, `object-fit: cover`, top-anchored) and are tripled for seamless scroll, each linking to `/websites`.
+    3. AboutSection (`src/components/AboutSection.tsx`) - centered min-height-screen dark section. Heading "About Swaniki" uses `.hero-heading` gradient. 4 corner visual cards (brand, web, product, automation) from `/media/about/*` with subtle FadeIn slide-ins. Scroll-driven character-by-character opacity paragraph (AnimatedText, opacity 0.2 -> 1 via Framer Motion `useScroll`, offset `['start 0.8','end 0.2']`); characters grouped into nowrap words and only one text layer renders. Glowing pill ContactButton linking to `/about`.
+    4. ServicesSection (`src/components/ServicesSection.tsx`) - white `#FFFFFF` section with rounded top corners (48px), dark `#0C0C0C` "Services" heading. 5 horizontal rows separated by 1px borders (`rgba(12,12,12,0.15)`), huge index numbers 01-05 left, title + description right, staggered FadeIn.
+    5. ProjectsSection (`src/components/ProjectsSection.tsx`) - dark `#0C0C0C` section with rounded top corners pulled up (-40px, z-index 10), "Work" heading. 3 sticky-stacking cards using Framer Motion `useScroll` + `useTransform` scaling (`targetScale = 1 - (total - 1 - index) * 0.03`), each with `2px solid #D7E2EA` border, rounded corners, top row (number, category, title, ghost LiveProjectButton), and bottom 2-column preview grid (left stacked 40% / right tall 60%) using real website screenshots from `/media/websites/`. Image cards use `next/image` with a safe fallback source; if both sources fail they render a clean fallback panel (no raw alt text / broken-image UI). Preview hover reveals a "Open site"/"View details" pill.
+- /products (Products / Labs) - `src/app/products/page.tsx`
+  - Hero copy + simple Labs/Products grid of poster cards using `next/image` assets from `public/media/products/*` (FounderSignal, Swatrack, Lead Intelligence, Invoicer, Kontentos, Website Doctor).
+  - Cards show tag, name, short note, and optional CTA link; hover subtly zooms the poster image.
+  - Below grid: "simple stack" architecture section (Interface/Logic/Data SVG diagram with subtle CSS pulse/connector highlights).
+- /websites (Websites / Technology) - `src/app/websites/page.tsx` (featured monthly website plan Rs 1,500/month)
+- /automation (Automation) - `src/app/automation/page.tsx`
+  - Hero copy + WorkflowMatrix (`src/components/WorkflowMatrix.tsx`, client) replacing the old video-reference flow card. Interactive glass-morphism workflow tiles: CRM pipeline, Dashboards, Biometric & payroll, Booking sync, API workflows. Hover/focus selects a tile; click toggles/locks the active workflow inspector panel with clear Indian B2B copy and outcome. No "$350M+" callouts, no video/iframe embeds.
+  - Below matrix: "Systems we can set up" cards (CRM setups, Dashboards, Biometric & payroll).
+- /others (Others) - `src/app/others/page.tsx`
+- /careers (Careers) - `src/app/careers/page.tsx`
+- /about (About & Contact) - `src/app/about/page.tsx`
+
+Shared layout
+- Global layout: `src/app/layout.tsx` loads variable Sora and shared site chrome. It mounts no global background image or video.
+- `src/components/SiteBackground.tsx` is retired and is not mounted. Keep `/media/bg-motion.mp4` and image assets on disk as references/runtime content only; the animated canvas is scoped to the home hero.
+- Inner pages use the midnight-black site base; the home hero paints its own canvas backdrop within `.swaniki-hero`.
+- Shared navigation + footer: `src/components/SiteChrome.tsx` + `src/components/SiteChrome.module.css`
+- Navigation links (keep intact): Home, Products, Websites, Automation, Others, Careers, About.
+
+3) Reusable Components (`src/components/`)
+- `HeroConvergingBackdrop.tsx` - single non-interactive `<canvas>` behind the home hero; DPR capped at 1.5, no video/external URLs, static single frame under reduced motion.
+- `FadeIn.tsx` - Framer Motion reveal wrapper (opacity/y/x, whileInView, once).
+- `AnimatedText.tsx` - scroll-driven character-by-character opacity text (Framer Motion useScroll/useTransform), grouped into nowrap words to avoid mid-word wrapping; plain single-layer text under reduced motion.
+- `ContactButton.tsx` - glowing pill CTA link with Lucide `ArrowUpRight` icon.
+- `LiveProjectButton.tsx` - ghost/outline project CTA link with Lucide `ArrowUpRight`.
+- `HomeShowcaseSection.tsx` - home filter-tab showcase (All/Products/Websites/Automation) with real image poster cards.
+- `MarqueeSection.tsx`, `AboutSection.tsx`, `ServicesSection.tsx`, `ProjectsSection.tsx` - home page sections.
+- `WorkflowMatrix.tsx` - interactive /automation glass workflow tiles + inspector panel (hover/focus/click).
+
+4) Visual Direction
+- Site palette: Midnight Black `#040205`, Electric Violet `#4B43E9`, Golden Yellow `#E5A83C`, with high-contrast white text and cool muted neutrals.
+- Home hero backdrop: live, converging gold/violet light painting and dark lower-half clouds; all background artwork is confined to the hero.
+- Typography:
+  - Primary: Sora variable (next/font, weights 100-900, `font-display: block`) with system sans-serif fallbacks.
+  - `.hero-heading` gradient: `linear-gradient(180deg, #646973 0%, #BBCCD7 100%)` (text clip).
+- UI style: rounded cards (14-28px), soft shadows, subtle borders, generous whitespace. Pure CSS (globals) - no Tailwind.
+
+5) Animation & Interaction Logic
+- Framer Motion: `FadeIn` viewport reveals; `AnimatedText` scroll-linked character opacity; `ProjectsSection` sticky-stack scale via `useScroll` + `useTransform`.
+- Marquee: an `IntersectionObserver` gates its passive scroll listener; visible row transforms update through `requestAnimationFrame` + `will-change: transform`.
+- Workflow matrix: hover/focus/click state selects active glass tile and updates inspector panel; CSS transitions only.
+- CSS transitions: buttons, pills, tiles, and project images use subtle hover transforms/filters.
+- The hero backdrop animates with `requestAnimationFrame` only while the canvas is visible and the tab is active; an `IntersectionObserver` pauses it offscreen and reduced motion renders one static frame with no loop.
+- Native smooth scrolling is enabled by CSS and switches back to automatic scrolling for `prefers-reduced-motion: reduce`; no global scroll lock is used.
+- `prefers-reduced-motion` disables page transitions and motion effects. No site-wide background image/video, heavy 3D iframes, debug strings, or frame counters in UI.
+
+6) Content / Showcase Data (Home)
+- Marquee tiles: Aetheria, Yash Honda, Hairport, Between Your Buns, Wayfarer, Myra Studio, Coffee Factory, NovoExim, Executive Portfolio, Boutique Hotel. All link to `/websites` and use `/media/websites/*` screenshots.
+- About paragraph (exact): "Swaniki builds high-impact digital experiences for ambitious Indian brands - combining motion-led websites, practical automation, and growth systems that stand out and drive real results."
+- Services:
+  - 01 Products (Labs): Interactive product prototypes, AI-powered tools, and experimental digital builds crafted for rapid launch.
+  - 02 Websites (Technology): High-impact, motion-led websites tailored for Indian brands - including our Rs 1,500/month managed website plan.
+  - 03 Automation: Custom CRMs, live dashboards, and workflow automations that eliminate manual work.
+  - 04 Biometrics & Payroll: Integrated attendance, biometric, and payroll solutions built for growing teams.
+  - 05 Others (Growth): Google My Business optimization, social media management, and promotional video reels.
+- Projects (sticky cards):
+  - 01 Hairport by Santino (Live / Beauty & Local Business) -> https://hairport-by-santinoo.vercel.app/
+  - 02 Yash Honda (Live / Automotive Business) -> https://yash-honda-2.vercel.app/
+  - 03 Vanguard CA Associates (In Progress / Corporate Web) -> /websites (work in progress)
+
+7) Asset Structure
+- Runtime app assets: `public/` (icons, images, posters, and production media referenced by the app). The home hero backdrop is drawn in a runtime `<canvas>` and adds no media asset.
+- Raw social/reel exports (SMM team only, not runtime): `exports/reels/` (keep separate from app assets).
+- Real runtime media used by home sections/pages lives in `public/media/`:
+  - `public/media/bg-motion.mp4` (reference asset retained on disk; never rendered as a site-wide background)
+  - `public/media/logos/` (brand marks; `swaniki-logo.png` used by chrome and `/about`)
+  - `public/media/products/` (product screenshots; used by the /products grid and home showcase)
+  - `public/media/websites/` (website screenshots used by project/showcase cards)
+- Reference files kept on disk but NOT rendered as `<video>`/iframe embeds: `public/media/labs-binder-ref.mp4` (and other exports/reels) remain untouched.
+- Keep `/media/about/*`, `/media/logos/*`, `/media/products/*`, and `/media/websites/*` untouched: no text overlaid on those assets and no debug/frame text.
+- Home currently uses real website/product screenshots (no heavy 3D embeds, no debug frames). Work cards include fallback image paths and a clean fallback panel to avoid broken-image/alt-text UI.
+
+8) Content / Rebrand Notes
+- Replace placeholder contact details in `src/app/about/page.tsx` (email/phone/WhatsApp).
+- Keep the Rs 1,500/month website offer consistent on the Websites plan unless pricing changes.
+- To rebrand: update palette variables in `src/app/globals.css`, metadata/brand name in `src/app/layout.tsx` and `src/components/SiteChrome.tsx`, and page copy/components in `src/app/*` and `src/components/*`.
+
