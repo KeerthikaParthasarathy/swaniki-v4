@@ -58,7 +58,7 @@ function makeStrands(w: number, h: number): Strand[] {
   }));
 }
 
-function drawFrame(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
+function drawFrame(ctx: CanvasRenderingContext2D, w: number, h: number, t: number, strands: Strand[]) {
   ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = "#040205";
   ctx.fillRect(0, 0, w, h);
@@ -87,7 +87,6 @@ function drawFrame(ctx: CanvasRenderingContext2D, w: number, h: number, t: numbe
     ctx.fillRect(0, h * 0.48, w, h * 0.52);
   }
 
-  const strands = makeStrands(w, h);
   ctx.globalCompositeOperation = "screen";
   for (const s of strands) {
     const drift = Math.sin(t * s.speed + s.phase) * s.pull;
@@ -105,11 +104,7 @@ function drawFrame(ctx: CanvasRenderingContext2D, w: number, h: number, t: numbe
       ctx.strokeStyle = `rgba(${s.color},${alpha * 0.3})`;
       ctx.lineWidth = s.width * 5;
       ctx.stroke();
-      ctx.shadowBlur = s.blur * 0.8;
-      ctx.strokeStyle = `rgba(${s.color},${alpha * 0.58})`;
-      ctx.lineWidth = s.width * 2.1;
-      ctx.stroke();
-      ctx.shadowBlur = s.blur * 0.35;
+      ctx.shadowBlur = 0;
       ctx.strokeStyle = `rgba(${s.color},${alpha})`;
       ctx.lineWidth = s.width;
       ctx.stroke();
@@ -139,9 +134,12 @@ export default function HeroConvergingBackdrop() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let width = 0;
     let height = 0;
+    let strands: Strand[] = [];
     let raf = 0;
+    let scrollResumeTimer = 0;
     let tabVisible = document.visibilityState !== "hidden";
     let inView = false;
+    let scrolling = false;
     let running = false;
     let observer: IntersectionObserver | null = null;
 
@@ -149,20 +147,22 @@ export default function HeroConvergingBackdrop() {
       const parent = canvas.parentElement;
       if (!parent) return;
       const rect = parent.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       width = Math.max(1, Math.floor(rect.width));
       height = Math.max(1, Math.floor(rect.height));
       const nextW = Math.floor(width * dpr);
       const nextH = Math.floor(height * dpr);
+      strands = makeStrands(width, height);
       if (canvas.width !== nextW || canvas.height !== nextH) {
         canvas.width = nextW;
         canvas.height = nextH;
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawFrame(ctx, width, height, 0);
+      drawFrame(ctx, width, height, 0, strands);
     };
 
     const stop = () => {
+      canvas.classList.add("is-paused");
       if (!running) return;
       running = false;
       window.cancelAnimationFrame(raf);
@@ -170,14 +170,15 @@ export default function HeroConvergingBackdrop() {
 
     const render = (time: number) => {
       if (!running) return;
-      drawFrame(ctx, width, height, time);
+      drawFrame(ctx, width, height, time, strands);
       raf = window.requestAnimationFrame(render);
     };
 
-    const canAnimate = () => !reduceMotion.matches && tabVisible && inView;
+    const canAnimate = () => !reduceMotion.matches && tabVisible && inView && !scrolling;
 
     const start = () => {
       if (running || !canAnimate()) return;
+      canvas.classList.remove("is-paused");
       running = true;
       raf = window.requestAnimationFrame(render);
     };
@@ -185,15 +186,34 @@ export default function HeroConvergingBackdrop() {
     const sync = () => {
       if (!canAnimate()) {
         stop();
-        drawFrame(ctx, width, height, 0);
       } else {
         start();
+      }
+    };
+
+    const onMotionChange = () => {
+      if (reduceMotion.matches) {
+        stop();
+        drawFrame(ctx, width, height, 0, strands);
+      } else {
+        sync();
       }
     };
 
     const onVisibility = () => {
       tabVisible = document.visibilityState !== "hidden";
       sync();
+    };
+
+    const onScroll = () => {
+      if (!inView || reduceMotion.matches || !tabVisible) return;
+      scrolling = true;
+      stop();
+      window.clearTimeout(scrollResumeTimer);
+      scrollResumeTimer = window.setTimeout(() => {
+        scrolling = false;
+        sync();
+      }, 140);
     };
 
     const updateVisibility = () => {
@@ -222,16 +242,19 @@ export default function HeroConvergingBackdrop() {
       updateVisibility();
     }
 
-    reduceMotion.addEventListener("change", sync);
+    reduceMotion.addEventListener("change", onMotionChange);
     document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
     onResize();
 
     return () => {
       stop();
+      window.clearTimeout(scrollResumeTimer);
       observer?.disconnect();
-      reduceMotion.removeEventListener("change", sync);
+      reduceMotion.removeEventListener("change", onMotionChange);
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", updateVisibility);
     };

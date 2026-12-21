@@ -8,7 +8,7 @@
 
 2) Site Architecture (7 pages)
 - / (Home) - `src/app/page.tsx` (server component; section components handle client motion)
-  - Hero: `src/components/HomeHero.tsx` (client, entrance-only). The `.swaniki-hero` section owns the viewport-height composition and contains one shared desktop/flow markup tree: animated `.art` canvas, `.veil`, branded hero header/navigation, `main.hero`, and its trust footer. The live canvas in `src/components/HeroConvergingBackdrop.tsx` paints converging gold (`#E5A83C`) upper-corner fibres and violet (`#4B43E9`) lower-corner fibres over midnight (`#040205`), with lower volumetric clouds, a blooming center flare, and a slow push-in. It caps DPR at 1.5, pauses offscreen/background tabs, responds live to reduced-motion changes, and draws a static frame when motion is reduced; no video or remote backdrop. Keep Swaniki copy and routes: headline, subheadline, four feature pillars, glass CTA to `/websites`, Contact link to `/about`, and the 2026 trust footer. Desktop uses locked 1536x1024 proportional coordinates; flow includes phone (44px targets), landscape, and tablet layouts with `100dvh` overrides. Entrance choreography uses fractional Sora weights and staged wipe/lift/draw animations; it retires through `#foot2` animationend with a 4000ms safety net. The hero itself clips overflow; global document scrolling remains enabled.
+  - Hero: `src/components/HomeHero.tsx` (client, entrance-only). The `.swaniki-hero` section owns the viewport-height composition and contains one shared desktop/flow markup tree: animated `.art` canvas, `.veil`, branded hero header/navigation, `main.hero`, and its trust footer. The live canvas in `src/components/HeroConvergingBackdrop.tsx` paints converging gold (`#E5A83C`) upper-corner fibres and violet (`#4B43E9`) lower-corner fibres over midnight (`#040205`), with lower volumetric clouds, a blooming center flare, and a slow push-in. It caps DPR at 1.25, builds strands on resize rather than per frame, and pauses offscreen, in background tabs, and during active scrolling. It responds live to reduced-motion changes and draws a single static frame when motion is reduced; no video or remote backdrop. Keep Swaniki copy and routes: headline, subheadline, four feature pillars, glass CTA to `/websites`, Contact link to `/about#contact`, and the 2026 trust footer. Desktop uses locked 1536x1024 proportional coordinates; flow includes phone (44px targets), landscape, and tablet layouts with `100dvh` overrides. Entrance choreography uses fractional Sora weights and staged wipe/lift/draw animations; it retires through `#foot2` animationend with a 4000ms safety net. The hero itself clips overflow; global document scrolling remains enabled.
   - Below hero (exact order):
     1. HomeShowcaseSection (`src/components/HomeShowcaseSection.tsx`) - "Showcase" section with filter tabs (All, Products, Websites, Automation). Filters switch a grid of real poster cards using `next/image` assets from `public/media/` (products/websites), linking to `/products`, `/websites`, or `/automation`.
     2. MarqueeSection (`src/components/MarqueeSection.tsx`) - "Showcase wall" dark section. Two horizontal rows of poster tiles move in opposite directions based on scroll position; an `IntersectionObserver` gates a passive scroll listener and rAF transforms to the near-viewport section. Tiles use real website screenshots from `/media/websites/` (full-bleed `next/image`, `object-fit: cover`, top-anchored) and are tripled for seamless scroll, each linking to `/websites`.
@@ -21,7 +21,7 @@
   - Below grid: "simple stack" architecture section (Interface/Logic/Data SVG diagram with subtle CSS pulse/connector highlights).
 - /websites (Websites / Technology) - `src/app/websites/page.tsx` (featured monthly website plan Rs 1,500/month)
 - /automation (Automation) - `src/app/automation/page.tsx`
-  - Hero copy + WorkflowMatrix (`src/components/WorkflowMatrix.tsx`, client) replacing the old video-reference flow card. Interactive glass-morphism workflow tiles: CRM pipeline, Dashboards, Biometric & payroll, Booking sync, API workflows. Hover/focus selects a tile; click toggles/locks the active workflow inspector panel with clear Indian B2B copy and outcome. No "$350M+" callouts, no video/iframe embeds.
+  - Hero copy + WorkflowMatrix (`src/components/WorkflowMatrix.tsx`, client) replacing the old video-reference flow card. Interactive horizontal CSS marquee of dark translucent workflow cards: CRM pipeline, Dashboards, Biometric & payroll, Booking sync, API workflows. Hover/focus selects a tile; click selects the active workflow inspector panel with clear Indian B2B copy and outcome. The repeated visual strip is hidden from assistive technology, and inline workflow SVGs have explicit bounds. No "$350M+" callouts, no video/iframe embeds.
   - Below matrix: "Systems we can set up" cards (CRM setups, Dashboards, Biometric & payroll).
 - /others (Others) - `src/app/others/page.tsx`
 - /careers (Careers) - `src/app/careers/page.tsx`
@@ -35,14 +35,14 @@ Shared layout
 - Navigation links (keep intact): Home, Products, Websites, Automation, Others, Careers, About.
 
 3) Reusable Components (`src/components/`)
-- `HeroConvergingBackdrop.tsx` - single non-interactive `<canvas>` behind the home hero; DPR capped at 1.5, no video/external URLs, static single frame under reduced motion.
+- `HeroConvergingBackdrop.tsx` - single non-interactive `<canvas>` behind the home hero; DPR capped at 1.25, strand geometry reused between resizes, no video/external URLs, and static single frame under reduced motion.
 - `FadeIn.tsx` - Framer Motion reveal wrapper (opacity/y/x, whileInView, once).
 - `AnimatedText.tsx` - scroll-driven character-by-character opacity text (Framer Motion useScroll/useTransform), grouped into nowrap words to avoid mid-word wrapping; plain single-layer text under reduced motion.
 - `ContactButton.tsx` - glowing pill CTA link with Lucide `ArrowUpRight` icon.
 - `LiveProjectButton.tsx` - ghost/outline project CTA link with Lucide `ArrowUpRight`.
 - `HomeShowcaseSection.tsx` - home filter-tab showcase (All/Products/Websites/Automation) with real image poster cards.
 - `MarqueeSection.tsx`, `AboutSection.tsx`, `ServicesSection.tsx`, `ProjectsSection.tsx` - home page sections.
-- `WorkflowMatrix.tsx` - interactive /automation glass workflow tiles + inspector panel (hover/focus/click).
+- `WorkflowMatrix.tsx` - interactive /automation horizontal workflow marquee + inspector panel (hover/focus/click); explicit SVG bounds prevent oversized icons.
 
 4) Visual Direction
 - Site palette: Midnight Black `#040205`, Electric Violet `#4B43E9`, Golden Yellow `#E5A83C`, with high-contrast white text and cool muted neutrals.
@@ -57,7 +57,7 @@ Shared layout
 - Marquee: an `IntersectionObserver` gates its passive scroll listener; visible row transforms update through `requestAnimationFrame` + `will-change: transform`.
 - Workflow matrix: hover/focus/click state selects active glass tile and updates inspector panel; CSS transitions only.
 - CSS transitions: buttons, pills, tiles, and project images use subtle hover transforms/filters.
-- The hero backdrop animates with `requestAnimationFrame` only while the canvas is visible and the tab is active; an `IntersectionObserver` pauses it offscreen and reduced motion renders one static frame with no loop.
+- The hero backdrop animates with `requestAnimationFrame` only while the canvas is visible, the tab is active, and the page is not scrolling; an `IntersectionObserver` pauses it offscreen, DPR is capped at 1.25, strands are reused until resize, and reduced motion renders one static frame with no loop.
 - Native smooth scrolling is enabled by CSS and switches back to automatic scrolling for `prefers-reduced-motion: reduce`; no global scroll lock is used.
 - `prefers-reduced-motion` disables page transitions and motion effects. No site-wide background image/video, heavy 3D iframes, debug strings, or frame counters in UI.
 

@@ -63,7 +63,7 @@ const tiles: Tile[] = [
 function TileArt({ kind }: { kind: Tile["art"] }) {
   const common = { stroke: "currentColor", strokeWidth: 1.6, fill: "none", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
-    <svg className="workflow-art" viewBox="0 0 64 64" aria-hidden="true">
+    <svg className="workflow-art" width={64} height={64} viewBox="0 0 64 64" aria-hidden="true">
       {kind === "crm" && (
         <g {...common}>
           <rect x="10" y="14" width="12" height="36" rx="3" />
@@ -110,6 +110,43 @@ function TileArt({ kind }: { kind: Tile["art"] }) {
 export default function WorkflowMatrix() {
   const [activeId, setActiveId] = useState<string>(tiles[0].id);
   const active = tiles.find((t) => t.id === activeId) ?? tiles[0];
+  const renderTile = (tile: Tile, decorative = false) => {
+    const selected = tile.id === activeId;
+    const content = (
+      <>
+        <span className="workflow-tile-icon">
+          <TileArt kind={tile.art} />
+        </span>
+        <span className="workflow-tile-text">
+          <span className="workflow-tile-label">{tile.label}</span>
+          <span className="workflow-tile-title">{tile.title}</span>
+        </span>
+      </>
+    );
+
+    if (decorative) {
+      return (
+        <div key={`duplicate-${tile.id}`} className="workflow-tile" aria-hidden="true">
+          {content}
+        </div>
+      );
+    }
+
+    return (
+      <button
+        key={tile.id}
+        type="button"
+        role="option"
+        aria-selected={selected}
+        className={`workflow-tile ${selected && !decorative ? "is-active" : ""}`}
+        onMouseEnter={() => setActiveId(tile.id)}
+        onFocus={() => setActiveId(tile.id)}
+        onClick={() => setActiveId(tile.id)}
+      >
+        {content}
+      </button>
+    );
+  };
 
   return (
     <section className="section automation-flow-section" aria-labelledby="automation-flow-title">
@@ -123,30 +160,15 @@ export default function WorkflowMatrix() {
             Pick a workflow to see how Swaniki connects the tools you already use.
             Practical setups for Indian businesses, without messy handoffs.
           </p>
-          <div className="workflow-tiles" role="listbox" aria-label="Workflow areas">
-            {tiles.map((tile) => {
-              const selected = tile.id === activeId;
-              return (
-                <button
-                  key={tile.id}
-                  type="button"
-                  role="option"
-                  aria-selected={selected}
-                  className={`workflow-tile ${selected ? "is-active" : ""}`}
-                  onMouseEnter={() => setActiveId(tile.id)}
-                  onFocus={() => setActiveId(tile.id)}
-                  onClick={() => setActiveId(tile.id)}
-                >
-                  <span className="workflow-tile-icon">
-                    <TileArt kind={tile.art} />
-                  </span>
-                  <span className="workflow-tile-text">
-                    <span className="workflow-tile-label">{tile.label}</span>
-                    <span className="workflow-tile-title">{tile.title}</span>
-                  </span>
-                </button>
-              );
-            })}
+          <div className="workflow-tiles">
+            <div className="workflow-tiles-track">
+              <div className="workflow-tile-group" role="listbox" aria-label="Workflow areas">
+                {tiles.map((tile) => renderTile(tile))}
+              </div>
+              <div className="workflow-tile-group workflow-tile-group-clone" aria-hidden="true">
+                {tiles.map((tile) => renderTile(tile, true))}
+              </div>
+            </div>
           </div>
         </div>
 
@@ -169,7 +191,7 @@ export default function WorkflowMatrix() {
             </ul>
             <p className="workflow-inspector-outcome">
               <span className="workflow-outcome-label">Outcome</span>
-              {active.outcome}
+              <span>{active.outcome}</span>
             </p>
           </div>
         </div>
