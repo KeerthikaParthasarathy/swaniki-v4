@@ -22,7 +22,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={sora.variable}>
+    <html lang="en" className={sora.variable} data-scroll-behavior="smooth">
       <body>
         <SiteHeader />
         <div className="site-main">{children}</div>

@@ -100,7 +100,7 @@ export default function HomeHero() {
             <span id="others">Others</span>
           </Link>
 
-          <Link className="pill" href="/about" aria-label="Contact Swaniki">
+          <Link className="pill" href="/about#contact" aria-label="Contact Swaniki">
             <span id="contact">Contact</span>
           </Link>
         </nav>

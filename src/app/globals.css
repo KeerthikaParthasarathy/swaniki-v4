@@ -909,6 +909,7 @@ a:focus-visible {
 .swaniki-hero .bar {
   top: 0;
   height: calc(var(--u) * 120);
+  z-index: 5;
 }
 
 .swaniki-hero .hero {

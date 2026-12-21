@@ -22,7 +22,6 @@ export function SiteHeader() {
             alt="Swaniki"
             width={160}
             height={44}
-            priority
             className={styles.brandLogo}
           />
         </Link>
